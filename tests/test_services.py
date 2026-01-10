@@ -1,4 +1,6 @@
 import pytest
+from django.http import Http404
+
 from quiz.models import Category
 from quiz.services.category import CategoryService
 
@@ -20,13 +22,31 @@ class TestCategoryService:
     def test_update_category(self) -> None:
         """Тест обновления категории"""
 
-        category = Category.objects.create(name='Old')
+        category = Category.objects.create(title='Old')
         updated = self.service.update_category(category.id, {'title': 'New'})
         assert updated.title == 'New'
 
     def test_delete_category(self) -> None:
         """Тест удаления категории"""
 
-        category = Category.objects.create(name='Temp')
+        category = Category.objects.create(title='Temp')
         self.service.delete_category(category.id)
         assert Category.objects.count() == 0
+
+    def test_get_category_404(self) -> None:
+        """Если категории нет - должен быть 404."""
+
+        with pytest.raises(Http404):
+            self.service.get_category(999999)
+
+    def test_update_category_404(self) -> None:
+        """Если категории нет - обновление должно дать 404."""
+
+        with pytest.raises(Http404):
+            self.service.update_category(999999, {'title': 'X'})
+
+    def test_delete_category_404(self) -> None:
+        """Если категории нет - удаление должно дать 404."""
+
+        with pytest.raises(Http404):
+            self.service.delete_category(999999)
